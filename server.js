@@ -7,7 +7,7 @@ app.use(express.json());
 
 // 🔐 Shared lock state (server memory)
 let lockState = {
-  locked: true
+  status: "locked" // use "locked" or "unlocked"
 };
 
 // ESP32 polls this every 2 seconds
@@ -17,9 +17,15 @@ app.get('/api/lock-state', (req, res) => {
 
 // Website updates state
 app.post('/api/lock-state', (req, res) => {
-  const { locked } = req.body;
-  lockState.locked = locked;
-  res.json({ success: true, locked });
+  const { status } = req.body;
+
+  // Only allow "locked" or "unlocked"
+  if (status === "locked" || status === "unlocked") {
+    lockState.status = status;
+    res.json({ success: true, status });
+  } else {
+    res.status(400).json({ success: false, message: "Invalid status" });
+  }
 });
 
 const PORT = process.env.PORT || 3001;
